@@ -1,0 +1,1 @@
+<template name="face"><view class="hero"><text class="meta">剧友名片</text><text class="title">{{nickname}}</text><text wx:if="{{show}}" class="meta">喜欢的戏　{{show}}</text><text wx:if="{{actor}}" class="meta">关注演员　{{actor}}</text><text wx:if="{{note}}" class="meta">{{note}}</text></view></template>

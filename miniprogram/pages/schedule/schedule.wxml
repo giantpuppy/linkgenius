@@ -1,0 +1,18 @@
+<view class="page">
+  <view class="bar"><text class="month">{{month}}</text><view><button class="chip" data-step="-1" bindtap="monthStep">上月</button><button class="chip" data-step="1" bindtap="monthStep">下月</button></view></view>
+  <view class="grid">
+    <text class="weekday" wx:for="{{week}}" wx:key="*this">{{item}}</text>
+    <block wx:for="{{days}}" wx:key="id"><view wx:if="{{item.day}}" class="day {{day===item.id?'chosen':''}}" bindtap="pickDay" data-date="{{item.id}}">{{item.day}}<text class="dot">{{item.marked?'●':''}}</text></view><view wx:else></view></block>
+  </view>
+  <text class="section">{{day || '本月'}}排期</text>
+  <text class="hint" wx:if="{{!agenda.length}}">还没有圈场。找到想看的戏，就能把备选场次记在日历上。</text>
+  <view class="row" wx:for="{{agenda}}" wx:key="id"><text>{{item.date}}　{{item.time}}　{{item.status}}</text><text class="hint">{{item.title}} · {{item.cast}}</text><button class="chip" bindtap="open" data-run="{{item.runId}}" data-from="{{item.id}}">同轮改场</button><button class="chip" bindtap="remove" data-id="{{item.id}}">取消标记</button></view>
+  <button wx:if="{{!browsing &amp;&amp; !run}}" class="primary" bindtap="browse">＋ 找戏圈场</button>
+  <view wx:if="{{browsing}}"><input placeholder="搜剧名或剧场" bindinput="search" value="{{query}}"/><button wx:for="{{matches}}" wx:key="id" data-run="{{item.id}}" bindtap="open">{{item.title}} · {{item.venue}}</button><text wx:if="{{!matches.length}}" class="hint">没有找到这一轮。</text><button bindtap="close">收起</button></view>
+  <view wx:if="{{run}}"><text class="section">{{run.title}}</text><text class="hint">{{run.venue}} · {{replacing?'选一场替换原计划':'圈出想看的场次，可多选'}}</text>
+    <view wx:for="{{run.sessions}}" wx:key="id" class="row"><text>{{item.date}}　{{item.time}}　{{item.status}}</text><text class="hint">{{item.cast}}</text>
+      <button wx:if="{{replacing}}" class="chip" disabled="{{!!item.status}}" data-id="{{item.id}}" bindtap="mark">{{item.id===replacing?'原场次':item.status?'已在日历':'换到这场'}}</button>
+      <block wx:else><button class="chip" disabled="{{item.status==='考虑中'}}" bindtap="mark" data-id="{{item.id}}" data-status="考虑中">考虑中</button><button class="chip" disabled="{{item.status==='确定去'}}" bindtap="mark" data-id="{{item.id}}" data-status="确定去">确定去</button></block>
+    </view><button bindtap="source">复制排期来源</button><button bindtap="close">回到日历</button>
+  </view><view class="hint" bindtap="refresh">{{origin}} · 点击刷新</view>
+</view>

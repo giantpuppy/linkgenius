@@ -1,0 +1,1 @@
+<import src="../card/cardFace.wxml"/><view class="page"><block wx:if="{{card}}"><template is="face" data="{{...card}}"/><button bindtap="collect" disabled="{{saved}}">{{saved?'已收藏':'收藏这张名片'}}</button></block><text wx:else>名片链接无效</text><button bindtap="mine">我的剧友名片</button></view>

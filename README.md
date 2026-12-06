@@ -4,13 +4,36 @@
 
 ## 从哪里开始看
 
-目前仓库处于产品设计阶段，只有协作文档。旧项目中的小程序原型尚未迁入，这里暂时没有可以运行的应用。
+首页是个人观演月历。圈过的场次会出现在对应日期，点「同轮改场」就能重新摊开整轮卡司表。公共资料放在 Supabase，个人选择保存在本机。首轮沿用之前整理的[《过去五年》上海站排期](https://huodong.com/event/detail/ejesab)，演出调整以剧方公告为准。
 
-| 想了解什么 | 去哪里看 |
+## 本地体验
+
+1. 下载本功能分支，解压，在微信开发者工具「小程序 → 导入」选择直接包含 `project.config.json` 和 `miniprogram/` 的那一层目录，编译即可体验内置排期。
+2. 点「＋ 找戏圈场」，搜「过去五年」，把 12 月 24 日 19:30 圈为「确定去」。回到日历，点这条记录的「同轮改场」，对照演员，换到同卡司的 1 月 2 日。日历会翻到一月，原来的标记会移走，其他已圈场次保留。
+3. 在「剧友名片」编辑昵称和选填内容，保存后检查预览，分享给微信好友。接收方可以收藏。名片可转发，已有快照独立保存。
+4. 同场邀请需要微信云开发。选择该小程序的云环境（使用默认环境，若有多个环境请在 app.js 显式设置 env），创建集合 match_invites，权限设为「所有用户不可读写」（仅云函数访问），将 cloudfunctions/match 上传并部署，选择云端安装依赖。先在测试环境操作。
+5. 用两个体验账号各标记至少一场「确定去」。甲从「剧友名片 → 选择场次与查看邀请」勾选愿意比对的场次，生成邀请并私发给乙。乙勾选并同意后看到交集，甲从邀请列表刷新查看结果。测试零重合、第三人再次领取、撤销和过期。邀请为持链接领取，先确认者占用，不能认定收到链接的人就是指定微信好友。
+6. 本地检查命令为 `node --test`（Node.js 18 或更新版本）。
+
+## 公共排期数据库
+
+新 Supabase 项目为 `linkgenius`。沿用旧仓库的剧目、场次、卡司三层关系和稳定来源标识。当前每条剧目资料代表特定剧场的一轮演出。数据库只向普通客户端开放已整理排期的读取，示例演出共十场。维护者可在后台修正卡司，编辑时保留场次标识。个人日历与资料共建审核是不同的功能，本版只实现个人圈场和公共资料读取。
+
+在微信云开发环境中上传并部署 `cloudfunctions/catalog`，选择支持全局 fetch 的 Node.js 18 或更新运行时。云函数环境变量 `SUPABASE_URL` 填 `https://xpmdmeskmiliziobdity.supabase.co`，`SUPABASE_PUBLISHABLE_KEY` 填同一项目 Settings → API Keys 中的 publishable key。打开小程序点页面底部「刷新」，显示「排期已同步」才表示已读到在线数据。未连通时，页面标明正在显示上次同步的数据或内置资料。
+
+新建空测试库可按文件名顺序执行 [建表与权限](supabase/migrations/202612060001_public_schedule.sql) 和 [示例排期](supabase/migrations/202612060002_seed_schedule.sql)。当前线上项目已应用这两项迁移。
+
+## 代码地图
+
+| 想了解什么 | 从哪里开始 |
 | --- | --- |
-| 现在做到哪里，怎样试用 | 本页。首个可运行版本加入后，会在这里写明启动步骤和体验路径 |
-| 你和 AI 分别负责什么，什么时候上传 | [协作约定](AGENTS.md) |
-| 一次改动解决什么问题，你怎样验收 | GitHub 的 Pull requests 页面。每次改动会按[这份模板](.github/pull_request_template.md)说明 |
+| 日历首页与云端读取 | [首页](miniprogram/pages/schedule/schedule.js)、[日历逻辑](miniprogram/data/calendar.js)、[排期云函数](cloudfunctions/catalog/index.js) |
+| 场次来源、选场与改场 | [本轮数据](miniprogram/data/run.js)、[排期规则](miniprogram/data/plans.js) |
+| 名片上哪些字段会被分享 | [名片字段](miniprogram/data/card.js) |
+| 同场邀请的展示与授权 | [邀请页面](miniprogram/pages/match/match.js)、[服务端比对](cloudfunctions/match/service.js) |
+| 你与 AI 的协作分工 | [协作约定](AGENTS.md)、[PR 模板](.github/pull_request_template.md) |
+
+邀请 24 小时后拒绝访问；成功匹配时清空发起人的原始选择。到期文档目前仍保存在云数据库中，试用结束后由环境管理员清理。跨账号收发需要使用同一云环境的微信体验版验证。
 
 ## 你如何参与一次改动
 

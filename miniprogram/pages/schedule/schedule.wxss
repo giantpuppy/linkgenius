@@ -1,0 +1,7 @@
+.bar {display:flex; align-items:center; justify-content:space-between}
+.month {font-size:46rpx; font-weight:bold}
+.grid {display:grid; grid-template-columns:repeat(7,1fr); text-align:center; margin:24rpx 0}
+.weekday {font-size:24rpx; color:#715c58; padding:10rpx}
+.day {padding:10rpx 0 0; height:72rpx}
+.dot {display:block; height:16rpx; line-height:16rpx; font-size:14rpx; color:#a84d68}
+.chosen {background:#642539; border-radius:10rpx; color:white}
