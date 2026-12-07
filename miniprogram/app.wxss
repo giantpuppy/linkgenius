@@ -1,0 +1,13 @@
+page { background:#f6f1e7; color:#302a29; font-size:30rpx; }
+main, .page { display:block; padding:36rpx 32rpx 80rpx; }
+.hero { padding:40rpx 34rpx; background:#642539; color:#fff6e6; border-radius:8rpx; border-left:10rpx solid #c99560; }
+.title { display:block; font-family:serif; font-size:58rpx; font-weight:700; }
+.meta,.hint { display:block; font-size:25rpx; line-height:1.65; margin:12rpx 0; }
+.hint { color:#6b5b54; }
+h2,.section { display:block; font-size:36rpx; font-weight:650; margin:40rpx 0 18rpx; }
+.row { background:#fffaf1; padding:22rpx; border-bottom:2rpx solid #ded2c2; }
+button { font-size:28rpx; background:#eee5d6; color:#532536; margin:12rpx 0; }
+button.primary,.active { background:#642539; color:white; }
+.chip { display:inline-block; padding:0 20rpx; margin:6rpx; font-size:26rpx; }
+input,textarea { box-sizing:border-box; width:100%; background:#fffaf1; padding:16rpx; margin:8rpx 0 22rpx; }
+input {height:80rpx;} textarea {height:140rpx;}

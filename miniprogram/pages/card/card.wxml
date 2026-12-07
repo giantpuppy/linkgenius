@@ -1,0 +1,7 @@
+<import src="cardFace.wxml"/><view class="page"><block wx:if="{{editing}}">
+<text class="section">编辑名片</text><label>昵称<input value="{{draft.nickname}}" data-field="nickname" bindinput="input" maxlength="16"/></label>
+<label>喜欢的戏（选填）<input value="{{draft.show}}" data-field="show" bindinput="input" maxlength="40"/></label><label>喜欢的演员（选填）<input value="{{draft.actor}}" data-field="actor" bindinput="input" maxlength="30"/></label><label>想聊的话（选填）<textarea value="{{draft.note}}" data-field="note" bindinput="input" maxlength="60"/></label>
+<button class="primary" bindtap="save">保存并预览</button><button bindtap="cancel">取消</button></block>
+<block wx:else><block wx:if="{{card}}"><template is="face" data="{{...card}}"/><text class="hint">收件人可以保存或转发这版名片。个人排期始终单独选择。</text><button open-type="share" class="primary">分享这张名片</button></block>
+<button bindtap="edit">{{card?'编辑名片':'制作我的剧友名片'}}</button><text class="section">与剧友确认同场</text><button bindtap="match">选择场次与查看邀请</button>
+<text class="section">收到的名片 · {{received.length}}</text><view wx:for="{{received}}" wx:key="*this"><template is="face" data="{{...item}}"/></view></block></view>

@@ -1,0 +1,27 @@
+{
+  "pages": [
+    "pages/schedule/schedule",
+    "pages/card/card",
+    "pages/match/match",
+    "pages/guest/guest"
+  ],
+  "window": {
+    "navigationBarTitleText": "排期天菜",
+    "navigationBarBackgroundColor": "#f6f1e7",
+    "navigationBarTextStyle": "black"
+  },
+  "tabBar": {
+    "color": "#645953",
+    "selectedColor": "#812d40",
+    "list": [
+      {
+        "pagePath": "pages/schedule/schedule",
+        "text": "我的排期"
+      },
+      {
+        "pagePath": "pages/card/card",
+        "text": "剧友名片"
+      }
+    ]
+  }
+}

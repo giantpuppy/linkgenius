@@ -1,0 +1,14 @@
+<view class="page"><view class="hero"><text class="title">确认同场</text><text class="meta">双方各自选场，只向彼此显示重合结果。</text></view>
+<text wx:if="{{error}}" class="hint">{{error}}</text>
+<block wx:if="{{!busy && (status==='new'||status==='guest')}}"><text class="section">选择愿意比对的场次</text>
+<text class="hint">《过去五年》 · 上海西岸大剧院。本次只使用你勾选的场次。</text>
+<checkbox-group bindchange="toggle"><label wx:for="{{options}}" wx:key="id" class="row" style="display:block"><checkbox value="{{item.id}}" color="#642539"/>{{item.label}} · {{item.cast}}</label></checkbox-group>
+<button wx:if="{{!options.length}}" bindtap="schedule">去排期标记「确定去」</button>
+<text wx:if="{{status==='new'}}" class="hint">只发给约好的朋友。链接 24 小时有效，首位确认的收件人可查看结果。</text>
+<button class="primary" wx:if="{{status==='new'}}" disabled="{{!choices.length}}" bindtap="act" data-action="create">同意并生成邀请</button>
+<button class="primary" wx:else disabled="{{!choices.length}}" bindtap="act" data-action="accept">同意比对，查看共同场次</button></block>
+<block wx:if="{{status==='owner'}}"><text class="section">邀请已准备好</text><text class="hint">好友打开后选择自己的场次。可在这里刷新查看结果。</text><button class="primary" open-type="share">发给一位剧友</button><button bindtap="act" disabled="{{busy}}" data-action="read">刷新结果</button><button bindtap="act" disabled="{{busy}}" data-action="cancel">撤销邀请</button></block>
+<block wx:if="{{status==='done'}}"><text class="section">共同场次 · {{matches.length}}</text><text wx:if="{{!matches.length}}" class="hint">这次选择的场次没有重合。</text><view class="row" wx:for="{{matches}}" wx:key="id">过去五年 · {{item.label}}</view></block>
+<button wx:if="{{status==='unavailable'}}" bindtap="act" data-action="read">重试</button>
+<text wx:if="{{busy}}" class="hint">正在同步…</text><button wx:if="{{token && !busy}}" bindtap="reset">返回我的邀请</button>
+<block wx:if="{{!token && history.length}}"><text class="section">我发起的邀请</text><button wx:for="{{history}}" wx:key="token" bindtap="open" disabled="{{busy}}" data-token="{{item.token}}">{{item.label}} · 查看</button></block></view>
