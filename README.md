@@ -47,3 +47,37 @@
 - 学习如何在分支上提交、讨论和合并改动。[GitHub Flow](https://docs.github.com/en/get-started/using-github/github-flow)
 - 练习查看代码差异、留下审阅意见。[GitHub Skills 互动课程](https://github.com/skills/review-pull-requests)
 - 参考 AI 如何整理 PR 评论、说明每条反馈需要改什么。[OpenAI 审阅反馈技能](https://github.com/openai/skills/blob/main/skills/.curated/gh-address-comments/SKILL.md)
+
+## 扫剧资料库
+
+在 Supabase 的 Schema 选择器中选 `saoju`，可以查看历史演出、剧目资料和近期接口返回的场次。历史资料用于查询和对照，小程序首页继续只请求已整理的轮次。
+
+| 表 | 可以查什么 | 如何追溯 |
+| --- | --- | --- |
+| performances | 时间、城市、剧名、剧院、演员原文、角色与演员原文 | source_year 对应两份年度 CSV，row_number 为去除表头后的记录序号 |
+| musicals | 剧名、原创性、进度、首演日期原文、制作公司和主创 | 对应下载页的 musical.csv；这是该文件的快照 |
+| api_performances | 指定城市和剧目的场次、角色与演员 | source_url 和 fetched_at 标明查询地址和抓取时间 |
+
+例如在 SQL Editor 查询北京的历史卡司：
+
+```sql
+select starts_at, musical, theatre, roles_text
+from saoju.performances
+where city = '北京' and musical = '最美的一天'
+order by starts_at;
+```
+
+[扫剧数据下载](https://y.saoju.net/yyj/download/) · [扫剧查询接口](https://y.saoju.net/yyj/api/)
+
+[导入脚本](scripts/saoju_import.py) 使用 Python 3.10+ 标准库，校验同年两个文件的场次字段后才生成 SQL。历史文件保留同场异卡司与空白卡司。时间按来源的当地时间存储。剧目资料与演出资料保留各自原文，剧名可能有多个版本，同名不自动合并。
+
+下面的命令适用于已经执行资料库迁移的项目。先使用管理员连接，设置环境变量 DATABASE_URL。将生成的 SQL 交给 psql 执行，出错时整个批次回滚。重复执行同一批文件会更新对应记录。年度记录序号仅适用于当前下载版本，换版前要对照旧快照。近期接口按需运行，来源撤场需要人工复核。
+
+```sh
+python scripts/saoju_import.py history ./downloads 2025 > history.sql
+python scripts/saoju_import.py musicals ./downloads/musical.csv > musicals.sql
+python scripts/saoju_import.py api 雌雄 2026-12-11 2026-12-13 北京 > beijing.sql
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f history.sql
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f musicals.sql
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f beijing.sql
+```
